@@ -8,22 +8,24 @@ import { siteImages } from "@/lib/images";
 
 const display = { fontFamily: "var(--font-sankofa), sans-serif" };
 
-type TeamMember = {
-  name: string;
-  role: string;
-  image?: string;
-  alt?: string;
-};
-
-function hasPhoto(member: TeamMember): member is TeamMember & { image: string } {
-  return Boolean(member.image);
-}
-
 interface SankofaTeamProps {
   theme: SankofaTheme;
 }
 
+type TeamMember = {
+  name: string;
+  role?: string;
+  image?: string;
+  alt?: string;
+};
+
 const TITLE_SKIP = new Set(["dr", "mr", "mrs", "ms", "alhaji"]);
+
+function columnClass(columns: number) {
+  if (columns >= 4) return "grid-cols-2 lg:grid-cols-4";
+  if (columns === 3) return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
+  return "grid-cols-1 sm:grid-cols-2";
+}
 
 function memberInitials(name: string) {
   const parts = name
@@ -58,16 +60,55 @@ function KentePlaceholder({
         overlay={overlay}
         sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
       />
-      {showInitials && (
+      {showInitials ? (
         <span
-          className={`absolute inset-0 z-10 flex items-center justify-center font-semibold tracking-wide text-[#EFEDE4] ${initialsClassName ?? "text-2xl md:text-3xl"}`}
+          className={`absolute inset-0 z-10 flex items-center justify-center font-semibold tracking-wide ${initialsClassName ?? "text-2xl text-[#EFEDE4] md:text-3xl"}`}
           style={display}
           aria-hidden
         >
           {memberInitials(name)}
         </span>
-      )}
+      ) : null}
     </div>
+  );
+}
+
+function MemberAvatar({
+  member,
+  overlay,
+  initialsClassName,
+}: {
+  member: TeamMember;
+  overlay: string;
+  initialsClassName: string;
+}) {
+  if (member.image) {
+    return (
+      <SiteImage
+        src={member.image}
+        alt={member.alt ?? member.name}
+        className="h-14 w-14 shrink-0 rounded-full"
+        sizes="56px"
+      />
+    );
+  }
+
+  return (
+    <KentePlaceholder
+      name={member.name}
+      overlay={overlay}
+      className="h-14 w-14 shrink-0 rounded-full"
+      initialsClassName={initialsClassName}
+    />
+  );
+}
+
+function RoleLine({ role, className }: { role?: string; className: string }) {
+  if (!role) return null;
+  return (
+    <p className={`mt-1 text-[11px] font-semibold uppercase tracking-[0.14em] ${className}`}>
+      {role}
+    </p>
   );
 }
 
@@ -83,9 +124,6 @@ export function SankofaTeam({ theme }: SankofaTeamProps) {
   const chipActive = isLight
     ? "border-[#006B3F] bg-[#006B3F] text-white"
     : "border-[#FCD116] bg-[#FCD116] text-[#06110D]";
-  const hoverOverlay = isLight
-    ? "bg-gradient-to-t from-[#006B3F]/55 via-[#006B3F]/15 to-transparent"
-    : "bg-gradient-to-t from-black/70 via-[#FCD116]/15 to-transparent";
 
   return (
     <div>
@@ -112,103 +150,76 @@ export function SankofaTeam({ theme }: SankofaTeamProps) {
         })}
       </div>
 
-      {groups.map((group) => (
-        <div
-          key={group.id}
-          role="tabpanel"
-          id={`team-panel-${group.id}`}
-          aria-labelledby={`team-tab-${group.id}`}
-          hidden={group.id !== active.id}
-          className="mt-10"
-        >
-          {group.layout === "list" ? (
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {group.members.map((raw) => {
-                const member: TeamMember = raw;
-                return (
-                <li
-                  key={member.name}
-                  className={`flex items-center gap-4 rounded-2xl border px-4 py-3 ${t.card} ${t.panelBorder}`}
-                >
-                  <MemberAvatar member={member} overlay={t.kenteOverlay} />
-                  <div className="min-w-0">
-                    <p className="font-semibold tracking-tight" style={display}>
-                      {member.name}
-                    </p>
-                    <p className={`mt-0.5 text-sm ${t.cardMuted}`}>{member.role}</p>
-                  </div>
-                </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {group.members.map((raw) => {
-                const member: TeamMember = raw;
-                return (
-                <article
-                  key={member.name}
-                  className={`group overflow-hidden rounded-3xl border ${t.card} ${t.panelBorder}`}
-                >
-                  <div className="relative aspect-[3/4] overflow-hidden">
-                    {hasPhoto(member) ? (
-                      <>
+      {groups.map((group) => {
+        const isList = "layout" in group && group.layout === "list";
+        return (
+          <div
+            key={group.id}
+            role="tabpanel"
+            id={`team-panel-${group.id}`}
+            aria-labelledby={`team-tab-${group.id}`}
+            hidden={group.id !== active.id}
+            className="mt-10"
+          >
+            {isList ? (
+              <ul className="grid list-none gap-3 sm:grid-cols-2">
+                {group.members.map((raw) => {
+                  const member = raw as TeamMember;
+                  return (
+                    <li
+                      key={member.name}
+                      className={`flex items-center gap-4 rounded-2xl border px-4 py-3 ${t.card} ${t.panelBorder}`}
+                    >
+                      <MemberAvatar
+                        member={member}
+                        overlay={t.kenteOverlay}
+                        initialsClassName={
+                          isLight ? "text-sm text-[#06110D]" : "text-sm text-[#EFEDE4]"
+                        }
+                      />
+                      <div className="min-w-0">
+                        <p className="font-semibold tracking-tight" style={display}>
+                          {member.name}
+                        </p>
+                        <RoleLine role={member.role} className={t.eyebrow} />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <ul className={`grid list-none gap-x-8 gap-y-8 ${columnClass(group.columns)}`}>
+                {group.members.map((raw) => {
+                  const member = raw as TeamMember;
+                  return (
+                    <li key={member.name}>
+                      {member.image ? (
                         <SiteImage
                           src={member.image}
                           alt={member.alt ?? member.name}
-                          className="absolute inset-0 h-full w-full"
-                          imageClassName="img-zoom"
-                          sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                          className="mb-4 aspect-[3/4] overflow-hidden rounded-3xl"
+                          sizes="(min-width: 1024px) 18rem, (min-width: 640px) 45vw, 100vw"
                         />
-                        <div
-                          className={`pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${hoverOverlay}`}
-                          aria-hidden
+                      ) : (
+                        <KentePlaceholder
+                          name={member.name}
+                          overlay={t.kenteOverlay}
+                          className="mb-4 aspect-[3/4] overflow-hidden rounded-3xl"
+                          showInitials={false}
                         />
-                      </>
-                    ) : (
-                      <KentePlaceholder
-                        name={member.name}
-                        overlay={t.kenteOverlay}
-                        className="absolute inset-0"
-                        showInitials={false}
-                      />
-                    )}
-                  </div>
-                  <div className="p-6">
-                    <h3 className="text-lg font-semibold tracking-tight" style={display}>
-                      {member.name}
-                    </h3>
-                    <p className={`mt-2 text-sm ${t.cardMuted}`}>{member.role}</p>
-                  </div>
-                </article>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      ))}
+                      )}
+                      <p className="font-semibold tracking-tight" style={display}>
+                        {member.name}
+                      </p>
+                      <RoleLine role={member.role} className={t.eyebrow} />
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        );
+      })}
     </div>
-  );
-}
-
-function MemberAvatar({ member, overlay }: { member: TeamMember; overlay: string }) {
-  if (hasPhoto(member)) {
-    return (
-      <SiteImage
-        src={member.image}
-        alt={member.alt ?? member.name}
-        className="h-14 w-14 shrink-0 rounded-full"
-        sizes="56px"
-      />
-    );
-  }
-
-  return (
-    <KentePlaceholder
-      name={member.name}
-      overlay={overlay}
-      className="h-14 w-14 shrink-0 rounded-full"
-      initialsClassName="text-sm"
-    />
   );
 }
