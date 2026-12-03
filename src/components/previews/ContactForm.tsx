@@ -1,6 +1,7 @@
 "use client";
 
-import type { FormEvent } from "react";
+import { startTransition, useActionState, type FormEvent } from "react";
+import { sendContactMessage, type ContactState } from "@/app/contact/actions";
 
 interface ContactFormProps {
   email: string;
@@ -10,6 +11,7 @@ interface ContactFormProps {
 const display = { fontFamily: "var(--font-sankofa), sans-serif" };
 
 export function ContactForm({ email, isLight }: ContactFormProps) {
+  const [state, action, pending] = useActionState<ContactState, FormData>(sendContactMessage, null);
   const field =
     "mt-2 w-full bg-transparent px-0 py-3 text-base outline-none border-b transition-colors " +
     (isLight
@@ -19,20 +21,30 @@ export function ContactForm({ email, isLight }: ContactFormProps) {
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const name = String(data.get("name") ?? "").trim();
-    const from = String(data.get("email") ?? "").trim();
-    const phone = String(data.get("phone") ?? "").trim();
-    const message = String(data.get("message") ?? "").trim();
-    const lines = [`Name: ${name}`, `Email: ${from}`];
-    if (phone) lines.push(`Phone: ${phone}`);
-    lines.push("", message);
-    const body = lines.join("\n");
-    const href = `mailto:${email}?subject=${encodeURIComponent(`GCAO website message from ${name}`)}&body=${encodeURIComponent(body)}`;
-    window.location.href = href;
+    startTransition(() => {
+      action(data);
+    });
+  }
+
+  if (state && "ok" in state) {
+    return (
+      <p
+        role="status"
+        className={`mt-10 text-base leading-relaxed ${isLight ? "text-[#006B3F]" : "text-[#FCD116]"}`}
+      >
+        Thank you. We received your message and will reply by email.
+      </p>
+    );
   }
 
   return (
     <form onSubmit={onSubmit} className="mt-10">
+      <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden>
+        <label>
+          Website
+          <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
       <div className="grid gap-6 sm:grid-cols-2">
         <label className="block text-sm">
           <span className={isLight ? "text-[#0F1B14]/55" : "text-[#EFEDE4]/55"}>Name</span>
@@ -55,16 +67,27 @@ export function ContactForm({ email, isLight }: ContactFormProps) {
       </label>
       <button
         type="submit"
-        className={`btn-premium mt-10 rounded-full px-8 py-3.5 text-sm font-semibold ${
+        disabled={pending}
+        className={`btn-premium disabled:opacity-60 mt-10 rounded-full px-8 py-3.5 text-sm font-semibold ${
           isLight ? "bg-[#006B3F] text-white" : "bg-[#FCD116] text-[#06110D]"
         }`}
         style={display}
       >
-        Write the email
+        {pending ? "Sending..." : "Send message"}
       </button>
-      <p className={`mt-4 text-sm leading-relaxed ${isLight ? "text-[#0F1B14]/50" : "text-[#EFEDE4]/50"}`}>
-        This opens your email app with the message ready to send.
-      </p>
+      {state && "error" in state ? (
+        <p role="alert" className={`mt-4 text-sm leading-relaxed ${isLight ? "text-[#9B1C1C]" : "text-[#FF9C9C]"}`}>
+          {state.error}
+        </p>
+      ) : (
+        <p className={`mt-4 text-sm leading-relaxed ${isLight ? "text-[#0F1B14]/50" : "text-[#EFEDE4]/50"}`}>
+          Prefer email? Write to{" "}
+          <a href={`mailto:${email}`} className="underline underline-offset-4">
+            {email}
+          </a>
+          .
+        </p>
+      )}
     </form>
   );
 }

@@ -62,7 +62,9 @@ export async function submitInterest(_prev: InterestState, formData: FormData): 
     return { error: "Try again shortly." };
   }
 
-  if (!salesforceConfigured()) return { ok: true };
+  if (!salesforceConfigured()) {
+    return { error: "We could not take that online just now. Please email info@gcaocanada.org." };
+  }
 
   try {
     await postWebToLead({

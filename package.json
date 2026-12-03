@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "seed:hostinger": "node scripts/seed-hostinger.mjs",
-    "migrate": "tsx scripts/migrate-content.ts"
+    "migrate": "tsx scripts/migrate-content.ts",
+    "migrate:uploads": "node scripts/migrate-uploads.mjs"
   },
   "dependencies": {
     "@auth/kysely-adapter": "^1.11.3",
@@ -20,10 +21,12 @@
     "next-auth": "^5.0.0-beta.32",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "sharp": "^0.35.5",
     "stripe": "^22.6.2",
     "unpdf": "^1.8.1"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

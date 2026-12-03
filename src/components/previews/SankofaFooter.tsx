@@ -33,6 +33,21 @@ export function SankofaFooter({ theme, tokens: t, basePath }: SankofaFooterProps
                 {siteContent.contact.email}
               </a>
             </p>
+            <ul className="mt-5 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-sm">
+              {siteContent.contact.social.map((item) => (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${item.label} (opens in a new tab)`}
+                    className={t.footerLink}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <nav

@@ -1,6 +1,11 @@
+import type { Metadata } from "next";
 import { SankofaHome } from "@/components/previews/SankofaHome";
 import { getPublishedEvents, toUpcomingSlides } from "@/lib/events";
 import { getPublishedNews, selectHomeNews } from "@/lib/news";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export const revalidate = 120;
 

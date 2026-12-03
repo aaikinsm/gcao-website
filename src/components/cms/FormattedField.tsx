@@ -53,9 +53,6 @@ export const FormattedField = forwardRef<FormattedFieldHandle, FormattedFieldPro
     const el = editorRef.current;
     if (!el) return;
     if (html === lastEmitted.current) return;
-    // #region agent log
-    fetch("http://127.0.0.1:7577/ingest/3cd8e77a-a5fb-4443-b01a-544eaa94c981", { method: "POST", headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "92ff33" }, body: JSON.stringify({ sessionId: "92ff33", runId: "post-fix", hypothesisId: "D", location: "FormattedField.tsx:sync", message: "editor html reset", data: { hadPreview: Boolean(previewRef.current && el.contains(previewRef.current)), htmlLen: html.length, textLen: el.textContent?.length ?? 0 }, timestamp: Date.now() }) }).catch(() => {});
-    // #endregion
     el.innerHTML = html;
     lastEmitted.current = html;
   }, [html]);
@@ -151,9 +148,6 @@ export const FormattedField = forwardRef<FormattedFieldHandle, FormattedFieldPro
     previewDictation(text: string) {
       const root = editorRef.current;
       const guess = text.trim();
-      // #region agent log
-      fetch("http://127.0.0.1:7577/ingest/3cd8e77a-a5fb-4443-b01a-544eaa94c981", { method: "POST", headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "92ff33" }, body: JSON.stringify({ sessionId: "92ff33", runId: "post-fix", hypothesisId: "C", location: "FormattedField.tsx:preview", message: "preview dictation", data: { hasRoot: Boolean(root), guessLen: guess.length, hasPreview: Boolean(previewRef.current) }, timestamp: Date.now() }) }).catch(() => {});
-      // #endregion
       if (!root || !guess) return;
       root.focus();
       let preview = previewRef.current;
@@ -176,9 +170,6 @@ export const FormattedField = forwardRef<FormattedFieldHandle, FormattedFieldPro
     commitDictation(text: string) {
       const root = editorRef.current;
       const spoken = text.trim();
-      // #region agent log
-      fetch("http://127.0.0.1:7577/ingest/3cd8e77a-a5fb-4443-b01a-544eaa94c981", { method: "POST", headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "92ff33" }, body: JSON.stringify({ sessionId: "92ff33", runId: "post-fix", hypothesisId: "C", location: "FormattedField.tsx:commit", message: "commit dictation", data: { hasRoot: Boolean(root), spokenLen: spoken.length, hasPreview: Boolean(previewRef.current && root?.contains(previewRef.current)) }, timestamp: Date.now() }) }).catch(() => {});
-      // #endregion
       if (!root || !spoken) return;
       const withSpace = text.endsWith(" ") ? text : `${spoken} `;
       const preview = previewRef.current;

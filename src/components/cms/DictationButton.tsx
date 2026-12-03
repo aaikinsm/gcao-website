@@ -62,9 +62,6 @@ export function applyDictation(
         : current.length;
   const next = current.slice(0, start) + text + current.slice(end);
   const cursor = start + text.length;
-  // #region agent log
-  fetch("http://127.0.0.1:7577/ingest/3cd8e77a-a5fb-4443-b01a-544eaa94c981", { method: "POST", headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "92ff33" }, body: JSON.stringify({ sessionId: "92ff33", runId: "post-fix", hypothesisId: "C", location: "DictationButton.tsx:applyDictation", message: "html dictation apply", data: { commit, textLen: text.length, beforeLen: current.length, afterLen: next.length, usedMark: Boolean(mark && mark.start <= current.length) }, timestamp: Date.now() }) }).catch(() => {});
-  // #endregion
   preview.current = { start: commit ? cursor : start, length: commit ? 0 : text.length };
   if (field) {
     requestAnimationFrame(() => {
@@ -94,27 +91,23 @@ export function DictationButton({
     onTextRef.current = onText;
   }, [onText]);
 
-  const stop = (reason = "click") => {
+  const stop = () => {
     const pending = pendingGuess.current.trim();
     keepListening.current = false;
     pendingGuess.current = "";
     const recognition = recognitionRef.current;
     if (recognition) recognition.onresult = null;
-    // #region agent log
-    fetch("http://127.0.0.1:7577/ingest/3cd8e77a-a5fb-4443-b01a-544eaa94c981", { method: "POST", headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "92ff33" }, body: JSON.stringify({ sessionId: "92ff33", runId: "post-fix", hypothesisId: "A", location: "DictationButton.tsx:stop", message: "stop dictation", data: { reason, pendingLen: pending.length, hadRecognition: Boolean(recognition) }, timestamp: Date.now() }) }).catch(() => {});
-    // #endregion
     if (pending) onTextRef.current({ text: `${pending} `, commit: true });
     recognition?.stop();
     setListening(false);
   };
 
   useEffect(() => {
-    stop("activeKey");
+    stop();
     // Restarting after a mode change would keep the old field focused.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeKey]);
 
-  useEffect(() => () => stop("unmount"), []);
+  useEffect(() => () => stop(), []);
 
   const start = () => {
     const Ctor = recognitionCtor();
@@ -129,22 +122,15 @@ export function DictationButton({
       const listeningNow = keepListening.current;
       let finalPhrase = "";
       let interimPhrase = "";
-      let empty = 0;
       if (listeningNow) {
         for (let index = event.resultIndex; index < event.results.length; index += 1) {
           const result = event.results[index];
           const phrase = result[0]?.transcript.trim() ?? "";
-          if (!phrase) {
-            empty += 1;
-            continue;
-          }
+          if (!phrase) continue;
           if (result.isFinal) finalPhrase += `${phrase} `;
           else interimPhrase = phrase;
         }
       }
-      // #region agent log
-      fetch("http://127.0.0.1:7577/ingest/3cd8e77a-a5fb-4443-b01a-544eaa94c981", { method: "POST", headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "92ff33" }, body: JSON.stringify({ sessionId: "92ff33", runId: "post-fix", hypothesisId: "B", location: "DictationButton.tsx:onresult", message: "speech result", data: { listeningNow, resultIndex: event.resultIndex, resultCount: event.results.length, empty, finalLen: finalPhrase.length, interimLen: interimPhrase.length }, timestamp: Date.now() }) }).catch(() => {});
-      // #endregion
       if (!listeningNow) return;
       if (finalPhrase || interimPhrase) setMessage("");
       if (finalPhrase) {
@@ -157,9 +143,6 @@ export function DictationButton({
       }
     };
     recognition.onerror = (event) => {
-      // #region agent log
-      fetch("http://127.0.0.1:7577/ingest/3cd8e77a-a5fb-4443-b01a-544eaa94c981", { method: "POST", headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "92ff33" }, body: JSON.stringify({ sessionId: "92ff33", runId: "post-fix", hypothesisId: "A", location: "DictationButton.tsx:onerror", message: "speech error", data: { error: event.error, keepListening: keepListening.current, lang: recognition.lang }, timestamp: Date.now() }) }).catch(() => {});
-      // #endregion
       if (event.error === "not-allowed" || event.error === "service-not-allowed") {
         keepListening.current = false;
         setListening(false);
@@ -170,22 +153,9 @@ export function DictationButton({
         setMessage("No microphone was found.");
       } else if (event.error === "no-speech") {
         setMessage("No speech was heard. Check the selected microphone and speak again.");
-        if (navigator.mediaDevices?.enumerateDevices) {
-          navigator.mediaDevices.enumerateDevices().then((devices) => {
-            const inputs = devices
-              .filter((device) => device.kind === "audioinput")
-              .map((device) => device.label || "(unlabeled)");
-            // #region agent log
-            fetch("http://127.0.0.1:7577/ingest/3cd8e77a-a5fb-4443-b01a-544eaa94c981", { method: "POST", headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "92ff33" }, body: JSON.stringify({ sessionId: "92ff33", runId: "post-fix", hypothesisId: "F", location: "DictationButton.tsx:devices", message: "audio input labels", data: { inputs, language: navigator.language, secure: window.isSecureContext }, timestamp: Date.now() }) }).catch(() => {});
-            // #endregion
-          }).catch(() => {});
-        }
       }
     };
     recognition.onend = () => {
-      // #region agent log
-      fetch("http://127.0.0.1:7577/ingest/3cd8e77a-a5fb-4443-b01a-544eaa94c981", { method: "POST", headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "92ff33" }, body: JSON.stringify({ sessionId: "92ff33", runId: "post-fix", hypothesisId: "E", location: "DictationButton.tsx:onend", message: "speech ended", data: { keepListening: keepListening.current }, timestamp: Date.now() }) }).catch(() => {});
-      // #endregion
       if (!keepListening.current) {
         setListening(false);
         return;
@@ -202,16 +172,10 @@ export function DictationButton({
     try {
       recognition.start();
       setListening(true);
-      // #region agent log
-      fetch("http://127.0.0.1:7577/ingest/3cd8e77a-a5fb-4443-b01a-544eaa94c981", { method: "POST", headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "92ff33" }, body: JSON.stringify({ sessionId: "92ff33", runId: "post-fix", hypothesisId: "A", location: "DictationButton.tsx:start", message: "recognition started", data: { lang: recognition.lang, continuous: recognition.continuous, interimResults: recognition.interimResults }, timestamp: Date.now() }) }).catch(() => {});
-      // #endregion
     } catch {
       keepListening.current = false;
       setListening(false);
       setMessage("Dictation could not start.");
-      // #region agent log
-      fetch("http://127.0.0.1:7577/ingest/3cd8e77a-a5fb-4443-b01a-544eaa94c981", { method: "POST", headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "92ff33" }, body: JSON.stringify({ sessionId: "92ff33", runId: "post-fix", hypothesisId: "A", location: "DictationButton.tsx:start", message: "recognition start threw", data: {}, timestamp: Date.now() }) }).catch(() => {});
-      // #endregion
     }
   };
 

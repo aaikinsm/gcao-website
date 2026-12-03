@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import { SankofaDonateReturn } from "@/components/previews/SankofaDonateReturn";
 import { getCheckoutSession } from "@/lib/stripe";
+
+export const metadata: Metadata = {
+  title: "Thank you",
+  robots: { index: false, follow: false },
+};
 
 function formatAmount(cents: number | null, currency: string | null) {
   if (cents == null) return null;

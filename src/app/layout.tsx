@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { DM_Sans, Playfair_Display } from "next/font/google";
 import { SankofaThemeProvider } from "@/components/previews/sankofaThemeContext";
+import { SkipLink } from "@/components/shared/SkipLink";
 import { authOrigin } from "@/lib/auth-url";
+import { DEFAULT_SHARE_IMAGE, SITE_NAME } from "@/lib/seo";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -14,13 +16,30 @@ const playfair = Playfair_Display({
   variable: "--font-display",
 });
 
+const siteDescription =
+  "The Ghanaian-Canadian Association of Ontario strengthens communities through social, cultural, and educational programs.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(
     authOrigin() || process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000",
   ),
-  title: "Ghanaian-Canadian Association of Ontario",
-  description:
-    "The Ghanaian-Canadian Association of Ontario strengthens communities through social, cultural, and educational programs.",
+  title: { default: SITE_NAME, template: "%s · GCAO" },
+  description: siteDescription,
+  applicationName: "GCAO",
+  openGraph: {
+    title: SITE_NAME,
+    description: siteDescription,
+    siteName: SITE_NAME,
+    locale: "en_CA",
+    type: "website",
+    images: [DEFAULT_SHARE_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_NAME,
+    description: siteDescription,
+    images: [DEFAULT_SHARE_IMAGE],
+  },
 };
 
 export default function RootLayout({
@@ -31,7 +50,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${dmSans.variable} ${playfair.variable} font-sans`}>
-        <SankofaThemeProvider>{children}</SankofaThemeProvider>
+        <SankofaThemeProvider>
+          <SkipLink />
+          {children}
+        </SankofaThemeProvider>
       </body>
     </html>
   );

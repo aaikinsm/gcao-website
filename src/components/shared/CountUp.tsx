@@ -23,7 +23,8 @@ function easeOutCubic(t: number) {
 export function CountUp({ value, className = "", duration = 1200 }: CountUpProps) {
   const { target, suffix } = parseStat(value);
   const ref = useRef<HTMLSpanElement>(null);
-  const [display, setDisplay] = useState(`${0}${suffix}`);
+  // Start from the real value so server-rendered HTML (and crawlers) show the true number.
+  const [display, setDisplay] = useState(value);
   const started = useRef(false);
 
   useEffect(() => {
@@ -35,6 +36,8 @@ export function CountUp({ value, className = "", duration = 1200 }: CountUpProps
       setDisplay(value);
       return;
     }
+
+    setDisplay(`${0}${suffix}`);
 
     const start = () => {
       if (started.current) return;

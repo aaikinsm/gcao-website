@@ -41,6 +41,10 @@ export function SankofaThemeProvider({ children }: { children: React.ReactNode }
     return () => query.removeEventListener("change", apply);
   }, [override, ready]);
 
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
   const toggleTheme = () => {
     const next: SankofaTheme = theme === "light" ? "dark" : "light";
     window.localStorage.setItem(STORAGE_KEY, next);

@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Logo } from "@/components/shared/Logo";
 import {
   droppedPages,
@@ -52,7 +54,14 @@ function ProposedMenuMockup({ items }: { items: NavItem[] }) {
   );
 }
 
+export const metadata: Metadata = {
+  title: "Navigation proposal",
+  robots: { index: false, follow: false },
+};
+
 export default function NavigationPreviewPage() {
+  if (process.env.NODE_ENV === "production") notFound();
+
   return (
     <div className="min-h-screen bg-gcao-cream text-gcao-navy">
       <div className="bg-gcao-navy px-4 py-2.5 text-center text-sm font-semibold text-white">

@@ -38,6 +38,9 @@ export function absoluteImage(origin: string, imageUrl: string) {
   return absoluteUrl(origin, imageUrl);
 }
 
+export const SITE_NAME = "Ghanaian-Canadian Association of Ontario";
+export const DEFAULT_SHARE_IMAGE = "/og-default.png";
+
 export function postMetadata(input: {
   title: string;
   description: string;
@@ -45,26 +48,37 @@ export function postMetadata(input: {
   image?: string;
   type: "article" | "website";
 }): Metadata {
-  const title = `${input.title} · GCAO`;
-  const images = input.image ? [input.image] : undefined;
+  const shareTitle = `${input.title} · GCAO`;
+  const images = [input.image ?? DEFAULT_SHARE_IMAGE];
   return {
-    title,
+    title: input.title,
     description: input.description,
     alternates: { canonical: input.path },
     openGraph: {
-      title,
+      title: shareTitle,
       description: input.description,
       url: input.path,
+      siteName: SITE_NAME,
+      locale: "en_CA",
       type: input.type,
       images,
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: shareTitle,
       description: input.description,
       images,
     },
   };
+}
+
+/** Metadata for a fixed page: its own title, description, canonical path, and share card. */
+export function pageMetadata(input: {
+  title: string;
+  description: string;
+  path: string;
+}): Metadata {
+  return postMetadata({ ...input, type: "website" });
 }
 
 export function newsJsonLd(article: GcaoNews, pageUrl: string, image?: string) {

@@ -222,7 +222,6 @@ export async function saveEventAction(
   const title = text(formData, "title");
   const location = text(formData, "location");
   const excerpt = text(formData, "excerpt");
-  const body = toEditorHtml(text(formData, "body"));
   const startsAt = formDateTimeToMysql(text(formData, "starts_at"));
   const endsAt = formDateTimeToMysql(text(formData, "ends_at"));
   const requestedSlug = slugify(text(formData, "slug") || title);
@@ -313,7 +312,6 @@ export async function saveNewsAction(
   const kind = parseNewsKind(text(formData, "kind"));
   const category = parseNewsGroup(text(formData, "category"));
   const excerpt = text(formData, "excerpt");
-  const body = toEditorHtml(text(formData, "body"));
   const publishedAt = formDateTimeToMysql(text(formData, "published_at"));
   const requestedSlug = slugify(text(formData, "slug") || title);
   const isAdmin = user.role === "admin";

@@ -7,7 +7,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: "/cms",
+      disallow: ["/cms", "/preview"],
     },
     sitemap: absoluteUrl(origin, "/sitemap.xml"),
   };

@@ -14,7 +14,8 @@ interface VideoHeroProps {
 /**
  * Obama.org-style full-bleed muted looping video background.
  * Falls back to a YouTube iframe if the local file fails to load,
- * and to the poster alone when the user prefers reduced motion.
+ * and to the poster alone when the user prefers reduced motion, has data saver on,
+ * is on a slow connection, or is on a small screen.
  */
 export function VideoHero({
   src,
@@ -27,6 +28,8 @@ export function VideoHero({
   const videoRef = useRef<HTMLVideoElement>(null);
   const [useYoutube, setUseYoutube] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  // "pending" until the client knows the device and connection can afford a video.
+  const [videoMode, setVideoMode] = useState<"pending" | "video" | "poster">("pending");
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -37,7 +40,17 @@ export function VideoHero({
   }, []);
 
   useEffect(() => {
-    if (reducedMotion || useYoutube) return;
+    const connection = (
+      navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+    ).connection;
+    const constrained =
+      connection?.saveData === true || /(^|-)2g$/.test(connection?.effectiveType ?? "");
+    const smallScreen = window.matchMedia("(max-width: 639px)").matches;
+    setVideoMode(constrained || smallScreen ? "poster" : "video");
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion || useYoutube || videoMode !== "video") return;
     const video = videoRef.current;
     if (!video) return;
     video.muted = true;
@@ -46,7 +59,7 @@ export function VideoHero({
     if (play) {
       play.catch(() => setUseYoutube(true));
     }
-  }, [reducedMotion, useYoutube]);
+  }, [reducedMotion, useYoutube, videoMode]);
 
   const youtubeSrc = `https://www.youtube-nocookie.com/embed/${youtubeId}?start=0&end=60&autoplay=1&mute=1&controls=0&rel=0&modestbranding=1&playsinline=1&loop=1&playlist=${youtubeId}&disablekb=1`;
 
@@ -62,7 +75,7 @@ export function VideoHero({
           aria-hidden
         />
 
-        {!reducedMotion && !useYoutube && (
+        {!reducedMotion && !useYoutube && videoMode === "video" && (
           <video
             ref={videoRef}
             className="absolute inset-0 h-full w-full object-cover"
@@ -70,7 +83,7 @@ export function VideoHero({
             muted
             loop
             playsInline
-            preload="auto"
+            preload="metadata"
             poster={poster}
             onError={() => setUseYoutube(true)}
           >
@@ -78,7 +91,7 @@ export function VideoHero({
           </video>
         )}
 
-        {!reducedMotion && useYoutube && (
+        {!reducedMotion && useYoutube && videoMode === "video" && (
           <iframe
             title="GCAO community video"
             src={youtubeSrc}
